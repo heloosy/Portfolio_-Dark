@@ -1,0 +1,70 @@
+/* App Container */
+.App {
+  min-height: 100vh;
+}
+
+/* Buttons - Following Minimal Design System */
+.btn-primary {
+  background: transparent;
+  border: 1px solid #232323;
+  border-radius: 0;
+  padding: 12px 24px;
+  font-family: ui-monospace, 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', 'Courier New', monospace;
+  font-size: 11px;
+  font-weight: 400;
+  color: #232323;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  letter-spacing: 0.1em;
+}
+
+.btn-primary:hover {
+  background: rgba(35, 35, 35, 0.05);
+}
+
+.btn-primary:active {
+  background: rgba(35, 35, 35, 0.1);
+}
+
+.btn-accent {
+  background: #38FF62;
+  border: none;
+  border-radius: 0;
+  padding: 12px 24px;
+  font-family: ui-monospace, 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', 'Courier New', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  color: #232323;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  letter-spacing: 0.1em;
+}
+
+.btn-accent:hover {
+  background: #2AE052;
+  transform: scale(1.02);
+}
+
+.btn-accent:active {
+  background: #1DC943;
+  transform: scale(0.98);
+}
+
+/* Smooth Scrolling */
+html {
+  scroll-behavior: smooth;
+}
