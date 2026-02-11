@@ -1,3 +1,55 @@
+// ===== Cursor Tracking Effect =====
+const cursorGlow = document.createElement('div');
+cursorGlow.className = 'cursor-glow';
+document.body.appendChild(cursorGlow);
+
+const cursorDot = document.createElement('div');
+cursorDot.className = 'cursor-dot';
+document.body.appendChild(cursorDot);
+
+let mouseX = 0;
+let mouseY = 0;
+let glowX = 0;
+let glowY = 0;
+
+document.addEventListener('mousemove', (e) => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  
+  cursorDot.style.left = (mouseX - 4) + 'px';
+  cursorDot.style.top = (mouseY - 4) + 'px';
+  
+  // Smooth cursor glow follow
+  glowX += (mouseX - glowX) * 0.15;
+  glowY += (mouseY - glowY) * 0.15;
+  
+  cursorGlow.style.left = (glowX - 40) + 'px';
+  cursorGlow.style.top = (glowY - 40) + 'px';
+});
+
+document.addEventListener('mouseenter', () => {
+  cursorGlow.classList.add('active');
+  cursorDot.classList.add('active');
+});
+
+document.addEventListener('mouseleave', () => {
+  cursorGlow.classList.remove('active');
+  cursorDot.classList.remove('active');
+});
+
+// Hide cursor glow on interactive elements
+document.addEventListener('mouseover', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.tagName === 'A') {
+    cursorGlow.style.opacity = '0.3';
+  }
+});
+
+document.addEventListener('mouseout', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.tagName === 'A') {
+    cursorGlow.style.opacity = '1';
+  }
+});
+
 // ===== Header Scroll Effect =====
 const header = document.getElementById('header');
 const mobileMenuBtn = document.getElementById('mobileMenuBtn');
@@ -87,25 +139,37 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   });
 });
 
-// ===== Intersection Observer for Animations =====
+// ===== Parallax Effect =====
+window.addEventListener('scroll', () => {
+  const scrolled = window.scrollY;
+  const parallaxElements = document.querySelectorAll('[data-parallax]');
+  
+  parallaxElements.forEach(el => {
+    const speed = el.getAttribute('data-parallax') || 0.5;
+    el.style.transform = `translateY(${scrolled * speed}px)`;
+  });
+});
+
+// ===== Text Reveal Animation on Scroll =====
 const observerOptions = {
   threshold: 0.1,
   rootMargin: '-100px'
 };
 
-const observer = new IntersectionObserver((entries) => {
+const revealObserver = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
       entry.target.style.opacity = '1';
-      entry.target.style.animation = 'fadeIn 0.6s ease forwards';
+      entry.target.style.animation = 'reveal 0.8s ease forwards';
+      entry.target.classList.add('revealed');
     }
   });
 }, observerOptions);
 
-// Observe all project cards and sections
-document.querySelectorAll('.about-grid, .project-card, .skills-grid, .contact-content').forEach(el => {
+// Apply reveal animation to interactive elements
+document.querySelectorAll('.project-card, .about-grid, .experience-item, .contact-content').forEach(el => {
   el.style.opacity = '0';
-  observer.observe(el);
+  revealObserver.observe(el);
 });
 
 // ===== Stagger Animation for Project Cards =====
@@ -125,6 +189,115 @@ projectCards.forEach((card, index) => {
   card.style.opacity = '0';
   observer.observe(card);
 });
+
+// ===== Matrix Rain Effect on Hero =====
+function createMatrixEffect() {
+  const heroSection = document.querySelector('.hero-section');
+  if (!heroSection) return;
+  
+  const canvas = document.createElement('canvas');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  canvas.style.position = 'fixed';
+  canvas.style.top = '0';
+  canvas.style.left = '0';
+  canvas.style.pointerEvents = 'none';
+  canvas.style.zIndex = '-2';
+  canvas.style.opacity = '0.05';
+  document.body.appendChild(canvas);
+  
+  const ctx = canvas.getContext('2d');
+  const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+  const charArray = chars.split('');
+  const fontSize = 16;
+  const columns = canvas.width / fontSize;
+  const drops = [];
+  
+  for (let i = 0; i < columns; i++) {
+    drops[i] = 1;
+  }
+  
+  function draw() {
+    ctx.fillStyle = 'rgba(10, 10, 10, 0.05)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    ctx.fillStyle = 'rgba(99, 102, 241, 0.3)';
+    ctx.font = fontSize + 'px monospace';
+    
+    for (let i = 0; i < drops.length; i++) {
+      const text = charArray[Math.floor(Math.random() * charArray.length)];
+      ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+      
+      if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+        drops[i] = 0;
+      }
+      drops[i]++;
+    }
+  }
+  
+  function animate() {
+    draw();
+    requestAnimationFrame(animate);
+  }
+  
+  animate();
+  
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+}
+
+// ===== Add Glitch to Project Titles on Hover =====
+function addGlitchEffect() {
+  document.querySelectorAll('.project-title').forEach(title => {
+    title.addEventListener('mouseenter', function() {
+      const originalText = this.textContent;
+      let glitchCount = 0;
+      
+      const glitchInterval = setInterval(() => {
+        if (glitchCount > 3) {
+          this.textContent = originalText;
+          clearInterval(glitchInterval);
+          return;
+        }
+        
+        // Random character replacement
+        let glitchText = '';
+        for (let i = 0; i < originalText.length; i++) {
+          glitchText += Math.random() > 0.8 ? String.fromCharCode(33 + Math.random() * 94) : originalText[i];
+        }
+        this.textContent = glitchText;
+        glitchCount++;
+      }, 50);
+    });
+  });
+}
+
+// ===== Interactive Cards - Magnetic Effect =====
+function addMagneticEffect() {
+  const cards = document.querySelectorAll('.project-card, .experience-item, .award-card');
+  
+  cards.forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      
+      const rotateX = (y - centerY) * 0.02;
+      const rotateY = (centerX - x) * 0.02;
+      
+      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+    });
+    
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
+    });
+  });
+}
 
 // ===== Initialize Page =====
 document.addEventListener('DOMContentLoaded', () => {
@@ -148,7 +321,74 @@ document.addEventListener('DOMContentLoaded', () => {
   if (heroContent) {
     heroContent.style.animation = 'fadeInUp 0.8s ease forwards';
   }
+  
+  // Initialize new cryptic/interactive effects
+  createMatrixEffect();
+  addGlitchEffect();
+  addMagneticEffect();
+  
+  // Add parallax data attributes
+  document.querySelectorAll('.profile-image').forEach(el => {
+    el.setAttribute('data-parallax', '0.3');
+  });
+  
+  // Create floating particles around interactive elements
+  document.querySelectorAll('.btn-accent, .btn-primary').forEach(btn => {
+    btn.addEventListener('mouseenter', function() {
+      createParticleEffect(this);
+    });
+  });
 });
+
+// ===== Particle Effect Generator =====
+function createParticleEffect(element) {
+  const rect = element.getBoundingClientRect();
+  const particleCount = 6;
+  
+  for (let i = 0; i < particleCount; i++) {
+    const particle = document.createElement('div');
+    particle.style.position = 'fixed';
+    particle.style.width = '4px';
+    particle.style.height = '4px';
+    particle.style.background = 'var(--color-accent)';
+    particle.style.borderRadius = '50%';
+    particle.style.pointerEvents = 'none';
+    particle.style.zIndex = '9998';
+    particle.style.left = (rect.left + rect.width / 2) + 'px';
+    particle.style.top = (rect.top + rect.height / 2) + 'px';
+    particle.style.boxShadow = '0 0 8px var(--color-accent)';
+    
+    document.body.appendChild(particle);
+    
+    const angle = (i / particleCount) * Math.PI * 2;
+    const velocity = {
+      x: Math.cos(angle) * 3,
+      y: Math.sin(angle) * 3
+    };
+    
+    let x = rect.left + rect.width / 2;
+    let y = rect.top + rect.height / 2;
+    let life = 1;
+    
+    function animate() {
+      x += velocity.x;
+      y += velocity.y;
+      life -= 0.02;
+      
+      particle.style.left = x + 'px';
+      particle.style.top = y + 'px';
+      particle.style.opacity = life;
+      
+      if (life > 0) {
+        requestAnimationFrame(animate);
+      } else {
+        particle.remove();
+      }
+    }
+    
+    animate();
+  }
+}
 
 // ===== Prevent body scroll when mobile menu is open =====
 function toggleBodyScroll(disable) {
